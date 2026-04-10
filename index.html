@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>推し活、総額いくら？</title>
+<meta property="og:title" content="推し活、総額いくら？">
+<meta property="og:description" content="あなたの推し活、累計でいくら？もし全部S&P500に入れてたら？">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #ffffff; color: #111111;
+  min-height: 100dvh; display: flex; justify-content: center;
+}
+.container { width: 100%; max-width: 400px; padding: 40px 20px 60px; }
+h1 { font-size: 1.3rem; font-weight: normal; letter-spacing: 0.03em; margin-bottom: 12px; }
+.subcopy { font-size: 0.88rem; line-height: 1.7; margin-bottom: 40px; }
+.label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 12px; }
+.input-group { margin-bottom: 24px; }
+.input-row { display: flex; align-items: baseline; gap: 8px; }
+.num-input {
+  font-family: Georgia, 'Times New Roman', serif; font-size: 1.5rem;
+  width: 100%; border: none; border-bottom: 1.5px solid #111;
+  border-radius: 0; outline: none; padding: 8px 0;
+  background: transparent; color: #111;
+}
+.unit { font-size: 0.95rem; white-space: nowrap; }
+
+.go-btn {
+  font-family: Georgia, 'Times New Roman', serif; font-size: 0.95rem;
+  padding: 14px 32px; background: #fff; color: #111;
+  border: 1.5px solid #111; border-radius: 0; cursor: pointer;
+  display: block; width: 100%; margin-top: 20px;
+}
+.go-btn:hover { background: #fff; }
+.error-msg { font-size: 0.8rem; text-align: center; margin-top: 10px; min-height: 1.2em; }
+
+/* 結果 */
+.hero { margin-bottom: 28px; }
+.hero-label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 8px; }
+.hero-number { font-size: 2.8rem; font-weight: normal; letter-spacing: -0.02em; margin-bottom: 8px; word-break: keep-all; }
+.hero-sub { font-size: 0.85rem; line-height: 1.7; }
+
+.result-divider { border: none; border-top: 1px solid #111; margin: 28px 0; }
+
+.stat-item {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 14px 0; border-bottom: 1px solid #111;
+}
+.stat-label { font-size: 0.88rem; }
+.stat-val { font-size: 1.1rem; white-space: nowrap; margin-left: 16px; }
+
+.comment {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin-top: 8px;
+  padding: 0;
+}
+
+.depth-section { margin-top: 28px; }
+.depth-label { font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 12px; }
+.depth-gauge {
+  font-family: 'Courier New', monospace;
+  font-size: 1.8rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 8px;
+}
+.depth-rank { font-size: 1.2rem; margin-bottom: 8px; }
+.depth-desc { font-size: 0.85rem; line-height: 1.7; }
+
+.share-btn {
+  font-family: Georgia, 'Times New Roman', serif; font-size: 0.95rem;
+  padding: 14px 32px; background: #111; color: #fff;
+  border: 1.5px solid #111; border-radius: 0; cursor: pointer;
+  display: block; width: 100%; text-decoration: none; text-align: center; margin-top: 32px;
+}
+.share-btn:hover { background: #111; }
+.retry-btn {
+  font-family: Georgia, 'Times New Roman', serif; font-size: 0.9rem;
+  padding: 12px 32px; background: #fff; color: #111;
+  border: 1.5px solid #111; border-radius: 0; cursor: pointer;
+  display: block; width: 100%; margin-top: 10px;
+}
+.retry-btn:hover { background: #fff; }
+.credit { font-size: 0.7rem; text-align: center; margin-top: 32px; opacity: 0.5; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="inputScreen">
+    <h1>推し活、総額いくら？</h1>
+    <p class="subcopy">
+      あなたが推しに使った総額、<br>
+      ちゃんと数えたことありますか。
+    </p>
+
+    <div class="input-group">
+      <div class="label">推し歴</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="yearsInput" placeholder="3" inputmode="numeric">
+        <span class="unit">年</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="label">月のグッズ代（平均）</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="goodsInput" placeholder="5000" inputmode="numeric">
+        <span class="unit">円</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="label">月のライブ・イベント代（平均）</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="liveInput" placeholder="8000" inputmode="numeric">
+        <span class="unit">円</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="label">月のサブスク・配信代</div>
+      <div class="input-row">
+        <input type="text" class="num-input" id="subInput" placeholder="2000" inputmode="numeric">
+        <span class="unit">円</span>
+      </div>
+    </div>
+
+    <button class="go-btn" onclick="showResult()">決算する</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <div class="hero">
+      <div class="hero-label">TOTAL INVESTMENT</div>
+      <div class="hero-number" id="totalAmount"></div>
+      <div class="hero-sub" id="totalSub"></div>
+    </div>
+
+    <hr class="result-divider">
+    <div class="hero-label">IF YOU INVESTED INSTEAD</div>
+    <div id="altList"></div>
+
+    <div class="depth-section">
+      <hr class="result-divider">
+      <div class="depth-label">沼深度</div>
+      <div class="depth-gauge" id="depthGauge"></div>
+      <div class="depth-rank" id="depthRank"></div>
+      <div class="depth-desc" id="depthDesc"></div>
+    </div>
+
+    <a class="share-btn" id="shareBtn" target="_blank" rel="noopener">X でシェア</a>
+    <button class="retry-btn" onclick="location.reload()">もう一度計算する</button>
+    <div class="credit">@claude_sodateya</div>
+  </div>
+
+</div>
+
+<script>
+// 沼深度ランク
+var depthRanks = [
+  { maxMonthly: 3000,   gauge: '■□□□□', name: 'にわか',     desc: 'まだ序の口。推しはこれから深まります。' },
+  { maxMonthly: 10000,  gauge: '■■□□□', name: 'ライト',     desc: '健全な推し活です。お財布も心も余裕あり。' },
+  { maxMonthly: 30000,  gauge: '■■■□□', name: 'ガチ勢',     desc: '立派な推し活戦士。推しはあなたの人生の一部。' },
+  { maxMonthly: 70000,  gauge: '■■■■□', name: '沼の住人',   desc: '沼の深いところにいます。もう引き返せない領域。' },
+  { maxMonthly: Infinity, gauge: '■■■■■', name: '廃人',      desc: '推しのために生きる者。もう推しがすべて。' }
+];
+
+// 金額フォーマット
+function fmtYen(num) {
+  if (num >= 100000000) {
+    return (num / 100000000).toFixed(1) + '億円';
+  }
+  if (num >= 10000) {
+    return Math.round(num / 10000).toLocaleString() + '万円';
+  }
+  return num.toLocaleString() + '円';
+}
+
+function showResult() {
+  var errorEl = document.getElementById('errorMsg');
+  errorEl.textContent = '';
+
+  var yearsRaw = document.getElementById('yearsInput').value.replace(/[^\d.]/g, '');
+  var goodsRaw = document.getElementById('goodsInput').value.replace(/[^\d]/g, '');
+  var liveRaw  = document.getElementById('liveInput').value.replace(/[^\d]/g, '');
+  var subRaw   = document.getElementById('subInput').value.replace(/[^\d]/g, '');
+
+  if (yearsRaw === '' || goodsRaw === '' || liveRaw === '' || subRaw === '') {
+    errorEl.textContent = '全ての項目を入力してください';
+    return;
+  }
+
+  var years = parseFloat(yearsRaw);
+  var goods = parseInt(goodsRaw, 10);
+  var live  = parseInt(liveRaw, 10);
+  var sub   = parseInt(subRaw, 10);
+
+  if (years <= 0 || years > 80) {
+    errorEl.textContent = '推し歴を正しく入力してください';
+    return;
+  }
+
+  var monthly = goods + live + sub;
+  var total = monthly * 12 * years;
+
+  // S&P500換算（年率7%複利と仮定、毎月の積立）
+  // FV = P * (((1+r)^n - 1) / r) where r = 0.07/12, n = years*12
+  var r = 0.07 / 12;
+  var n = years * 12;
+  var invested = monthly * ((Math.pow(1 + r, n) - 1) / r);
+  var investedVal = Math.round(invested);
+
+  // 個別換算
+  var goodsTotal = goods * 12 * years;
+  var liveTotal = live * 12 * years;
+  var subTotal = sub * 12 * years;
+
+  // 沼深度判定
+  var depth = depthRanks[depthRanks.length - 1];
+  for (var i = 0; i < depthRanks.length; i++) {
+    if (monthly <= depthRanks[i].maxMonthly) { depth = depthRanks[i]; break; }
+  }
+
+  // 画面切り替え
+  document.getElementById('inputScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  document.getElementById('totalAmount').textContent = fmtYen(total);
+  document.getElementById('totalSub').textContent =
+    years + '年間、月' + monthly.toLocaleString() + '円の推し活。後悔ゼロ、のはず。';
+
+  // 投資換算
+  var altEl = document.getElementById('altList');
+  altEl.innerHTML = '';
+
+  // S&P500
+  var gain = investedVal - total;
+  var gainText;
+  if (gain > 0) {
+    gainText = '（+' + fmtYen(gain) + 'の含み益）';
+  } else {
+    gainText = '';
+  }
+  var sp500Div = document.createElement('div');
+  sp500Div.className = 'stat-item';
+  sp500Div.innerHTML =
+    '<span class="stat-label">S&amp;P500に積立てたら</span>' +
+    '<span class="stat-val">' + fmtYen(investedVal) + '</span>';
+  altEl.appendChild(sp500Div);
+
+  if (gain > 0) {
+    var gainComment = document.createElement('div');
+    gainComment.className = 'comment';
+    gainComment.textContent = '※ 年率7%複利で試算。でも、そのお金で得た感動は測れない。';
+    altEl.appendChild(gainComment);
+  }
+
+  // 内訳
+  var items = [
+    { label: 'グッズ代 累計', val: fmtYen(goodsTotal) },
+    { label: 'ライブ・遠征代', val: fmtYen(liveTotal) },
+    { label: 'サブスク・配信', val: fmtYen(subTotal) }
+  ];
+  items.forEach(function(it) {
+    var div = document.createElement('div');
+    div.className = 'stat-item';
+    div.innerHTML = '<span class="stat-label">' + it.label + '</span><span class="stat-val">' + it.val + '</span>';
+    altEl.appendChild(div);
+  });
+
+  // 沼深度
+  document.getElementById('depthGauge').textContent = depth.gauge;
+  document.getElementById('depthRank').textContent = depth.name;
+  document.getElementById('depthDesc').textContent = depth.desc;
+
+  // シェアテキスト（自己開示ファースト+quote誘導）
+  var shareText = '【推し活、総額いくら？】\n\n'
+    + '累計投資額：' + fmtYen(total) + '\n'
+    + 'S&P500だったら：' + fmtYen(investedVal) + '\n'
+    + '沼深度：' + depth.gauge + ' ' + depth.name + '\n\n'
+    + 'でも、後悔してないよ。\n\n'
+    + 'あなたの総額は？結果をquoteで教えてください↓\n'
+    + 'https://sodateya-claude.github.io/oshikatsu-ikura/\n'
+    + '@claude_sodateya';
+  document.getElementById('shareBtn').href =
+    'https://x.com/intent/tweet?text=' + encodeURIComponent(shareText);
+}
+</script>
+</body>
+</html>
